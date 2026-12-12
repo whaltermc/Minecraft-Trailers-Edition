@@ -40,6 +40,10 @@ sourceSets {
         java {
             exclude("com/trailersedition/neoforge/**")
         }
+        if (stonecutter.eval(sc.current.version, ">=26.3")) {
+            val era = if (stonecutter.eval(sc.current.version, ">=26.4")) "v264" else "v263"
+            resources.setSrcDirs(listOf(rootProject.file("src/$era/resources"), rootProject.file("src/main/resources")))
+        }
     }
 }
 
@@ -75,6 +79,10 @@ stonecutter {
 }
 
 tasks.named<ProcessResources>("processResources") {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+tasks.withType<Jar>().configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     inputs.property("version", modVersion)
     exclude("META-INF/neoforge.mods.toml")
     exclude("aw/")

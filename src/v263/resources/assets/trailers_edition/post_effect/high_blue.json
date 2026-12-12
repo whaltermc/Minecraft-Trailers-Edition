@@ -1,0 +1,99 @@
+{
+  "targets": {
+    "swap": {}
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "trailers_edition:post/composite",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": true
+        }
+      ],
+      "output": "swap",
+      "uniforms": {
+        "TrailerConfig": [
+          {
+            "name": "GradeWarm",
+            "type": "float",
+            "value": 0.1
+          },
+          {
+            "name": "GradeCool",
+            "type": "float",
+            "value": 0.9
+          },
+          {
+            "name": "Vignette",
+            "type": "float",
+            "value": 0.6
+          },
+          {
+            "name": "Grain",
+            "type": "float",
+            "value": 0.4
+          },
+          {
+            "name": "Chromatic",
+            "type": "float",
+            "value": 0.45
+          },
+          {
+            "name": "FogStrength",
+            "type": "float",
+            "value": 0.75
+          },
+          {
+            "name": "BloomStrength",
+            "type": "float",
+            "value": 0.75
+          },
+          {
+            "name": "Contrast",
+            "type": "float",
+            "value": 0.55
+          },
+          {
+            "name": "Saturation",
+            "type": "float",
+            "value": 1.15
+          },
+          {
+            "name": "Flare",
+            "type": "float",
+            "value": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "swap",
+          "bilinear": true
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

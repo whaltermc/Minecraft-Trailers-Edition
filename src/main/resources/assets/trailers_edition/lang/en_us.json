@@ -21,6 +21,7 @@
   "gui.trailers_edition.shaders.enabled": "Post effects",
   "gui.trailers_edition.animation.hand_sway": "Hand sway",
   "gui.trailers_edition.animation.body_lean": "Body lean",
+  "gui.trailers_edition.animation.emotes": "Trailer emotes",
   "gui.trailers_edition.vfx.enabled": "Ambient VFX",
   "gui.trailers_edition.vfx.budget": "Particle budget",
   "gui.trailers_edition.vfx.dust": "Dust motes",

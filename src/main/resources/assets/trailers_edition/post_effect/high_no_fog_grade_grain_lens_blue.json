@@ -1,64 +1,109 @@
 {
   "targets": {
-    "trailers_edition:swap": {}
+    "swap": {}
   },
   "passes": [
     {
-      "program": "trailers_edition:post/composite",
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "trailers_edition:post/composite",
       "inputs": [
         {
-          "name": "In",
-          "id": "minecraft:main",
+          "sampler_name": "In",
+          "target": "minecraft:main",
           "bilinear": true
+        },
+        {
+          "sampler_name": "InDepth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
         }
       ],
-      "output": "trailers_edition:swap",
+      "output": "swap",
       "uniforms": {
-        "Tonemap": [
-          1.0
-        ],
-        "GradeWarm": [
-          0.1
-        ],
-        "Vignette": [
-          0.6
-        ],
-        "BloomStrength": [
-          0.75
-        ],
-        "FogStrength": [
-          0.0
-        ],
-        "Grain": [
-          0.0
-        ],
-        "Chromatic": [
-          0.0
-        ],
-        "Flare": [
-          0.0
-        ],
-        "Contrast": [
-          0.0
-        ],
-        "Saturation": [
-          1.0
-        ],
-        "GradeCool": [
-          0.9
+        "TrailerConfig": [
+          {
+            "name": "GradeWarm",
+            "type": "float",
+            "value": 0.1
+          },
+          {
+            "name": "GradeCool",
+            "type": "float",
+            "value": 0.9
+          },
+          {
+            "name": "Vignette",
+            "type": "float",
+            "value": 0.6
+          },
+          {
+            "name": "Grain",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "Chromatic",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "FogStrength",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "BloomStrength",
+            "type": "float",
+            "value": 0.75
+          },
+          {
+            "name": "Contrast",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "Saturation",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "Flare",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "DoFStrength",
+            "type": "float",
+            "value": 0.85
+          }
         ]
       }
     },
     {
-      "program": "minecraft:post/blit",
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
       "inputs": [
         {
-          "name": "In",
-          "id": "trailers_edition:swap",
+          "sampler_name": "In",
+          "target": "swap",
           "bilinear": true
         }
       ],
-      "output": "minecraft:main"
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
     }
   ]
 }

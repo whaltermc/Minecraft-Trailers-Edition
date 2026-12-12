@@ -32,7 +32,7 @@ public final class TrailersConfig {
     }
 
     public static class Camera {
-        public boolean enabled = false;
+        public boolean enabled = true;
         public double letterboxAspect = 2.39;
         public boolean hideHud = true;
         public double fovMultiplier = 1.0;
@@ -44,7 +44,7 @@ public final class TrailersConfig {
 
     public static class Shaders {
         public boolean enabled = true;
-        public String tier = QualityTier.HIGH.name();
+        public String tier = QualityTier.CINEMATIC.name();
         public Map<String, Boolean> passes = defaultPasses();
 
         public QualityTier tier() {
@@ -62,26 +62,27 @@ public final class TrailersConfig {
         public double impactShake = 0.6;
         public double sprintFovEase = 0.6;
         public double underwaterBob = 0.5;
+        public boolean emotes = true;
     }
 
     public static class Vfx {
         public boolean enabled = true;
         public int particleBudget = 400;
         public double cullDistance = 64.0;
-        public double dustMotes = 0.7;
-        public double fireflies = 0.6;
+        public double dustMotes = 0.8;
+        public double fireflies = 0.7;
         public double weatherSoften = 0.6;
-        public double impactParticles = 0.7;
-        public double glowBoost = 0.5;
+        public double impactParticles = 0.9;
+        public double glowBoost = 0.7;
     }
 
     public static class Atmosphere {
         public boolean enabled = true;
         public boolean goldenHour = true;
         public boolean blueHour = true;
-        public double fogStrength = 0.5;
-        public double sunGlow = 0.5;
-        public double skyGradient = 0.5;
+        public double fogStrength = 0.65;
+        public double sunGlow = 0.8;
+        public double skyGradient = 0.7;
     }
 
     public static class Performance {

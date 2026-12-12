@@ -75,6 +75,9 @@ public final class ConfigScreen extends Screen {
         y += 22;
         addRenderableWidget(slider(left, y, "gui.trailers_edition.animation.body_lean", c.animation.bodyLean, 0.0, 1.0,
                 v -> c.animation.bodyLean = v));
+        y += 22;
+        addRenderableWidget(toggle(left, y, "gui.trailers_edition.animation.emotes", c.animation.emotes,
+                v -> c.animation.emotes = v));
         y += 30;
 
         int colX = left + SECTION_WIDTH + spacing;

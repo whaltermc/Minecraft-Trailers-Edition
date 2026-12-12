@@ -46,6 +46,7 @@ public final class TrailersEdition {
         GradeController.get().tick(client);
         HandSway.get().tick(client);
         ImpactEffects.get().tick(client);
+        com.trailersedition.animation.EmoteDirector.get().tick(client);
         PostEffectManager.get().tickAutoDrop(client);
     }
 
