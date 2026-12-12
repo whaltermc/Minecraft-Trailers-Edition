@@ -5,7 +5,14 @@ Not an official Minecraft product. Not approved by or associated with Mojang or 
 
 ## 0.1.0 (2026-12-12)
 
-Initial development release (source; jars pending first real build).
+Initial development release.
+
+### Build status
+- All 10 loader x version targets (1.21.11, 26.1, 26.2, 26.3, 26.4 x Fabric/NeoForge) compile
+  with Gradle 9.8.0 / Loom 1.19.7 / ModDevGradle 2.0.150 / Stonecutter 0.10.1 and produce jars
+  (copied to `dist/`, gitignored).
+- runClient smoke testing has not been performed (no display/GPU in the build sandbox); see
+  NOTES.md section 6 for the open runtime checklist.
 
 ### Added
 - Stonecutter multi-version, multi-loader build skeleton: Fabric + NeoForge for

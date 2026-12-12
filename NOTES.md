@@ -4,17 +4,21 @@ Engineering notes, decisions, and honest status. Last updated: 2026-12-12.
 
 ## 0. Environment reality (read first)
 
-This project was built in a sandbox with **no JDK, no Gradle, and no direct network access**
-(`java`, `gradle` not installed; outbound curl blocked). Therefore:
+First written before a toolchain existed; superseded by the build pass on 2026-12-12.
 
-- **No Gradle build was run. Nothing is compile-verified.** The source is written against the
-  documented APIs below and must be treated as "expected to compile after the verification pass in
-  section 6".
-- **No runClient was possible.** No FPS numbers, no title-screen/world smoke test, no shader chain
-  runtime validation. Every runtime claim in README/docs is design intent, not a measurement.
-- Jars could not be produced into `dist/` (empty by design; also `.gitignore`d).
-- Git history notes: the one-shot time budget meant some commits bundle more than one subsystem
-  (e.g. camera commit includes the first shader/compat files). Logical grouping is approximate.
+- **All 10 targets (5 MC versions x Fabric/NeoForge) now compile and produce jars** under a real
+  toolchain: Gradle 9.8.0, JDK 25 (toolchain) + JDK 21 (1.21.11), Loom 1.19.7, ModDevGradle
+  2.0.150, Stonecutter 0.10.1. `:target:build` passes for every target; jars are copied to `dist/`
+  (gitignored).
+- **runClient was still not possible** (no display/GPU in the sandbox). Runtime behavior — title
+  screen, world load, mixin application, post chain load, toasts, FPS — remains unverified.
+  Section 6's runtime items are still open; the compile items are done.
+- Build-time memory constraint: ~4.2 GB cgroup limit. NeoForge 26.x/21.11 artifact generation
+  (Vineflower decompile) needs ~3 GB heap and several minutes per version, cached afterwards in
+  `~/.gradle/caches/neoformruntime`. When run inside a fat Gradle daemon, daemon + decompiler
+  exceeded the cgroup limit and the decompile was killed. Workaround: `_JAVA_OPTIONS="-Xmx3000m"`,
+  kill daemons, run `:target:createMinecraftArtifacts` standalone. `_JAVA_OPTIONS` overrides the
+  daemon's own `-Xmx`, so the daemon cannot be shrunk below it while it is set.
 
 ## 1. Verified version table
 
@@ -22,15 +26,15 @@ Researched from official sources on 2026-12-12 (see docs/REFERENCE_MAP.md for UR
 
 | MC version | Drop name | Release date | Java | Fabric API | NeoForge | Loader notes |
 |---|---|---|---|---|---|---|
-| 1.21.11 | Mounts of Mayhem | 2025-12-09 | 21 | 0.141.7+1.21.11 | 21.11.0-beta | last 1.x version; obfuscated (experimental unobf variant existed) |
-| 26.1 | Tiny Takeover | 2026-03-24 | 25 | 0.155.4+26.1.2 (for 26.1.2) | 26.1.2 | first year.drop version; **fully unobfuscated** |
-| 26.2 | Chaos Cubed | 2026-06-16 | 25 | **UNVERIFIED — placeholder 0.158.0+26.2** | 26.2.0.35-beta | check Modrinth before first build |
+| 1.21.11 | Mounts of Mayhem | 2025-12-09 | 21 | 0.141.7+1.21.11 | 21.11.48 | last 1.x version; obfuscated. NeoForge version verified against maven.neoforged.net metadata (earlier `21.11.0-beta` guess was wrong) |
+| 26.1 | Tiny Takeover | 2026-03-24 | 25 | 0.155.4+26.1.2 (for 26.1.2) | 26.1.2.130 | first year.drop version; **fully unobfuscated**; NeoForge version verified against maven metadata |
+| 26.2 | Chaos Cubed | 2026-06-16 | 25 | placeholder resolved by build | 26.2.0.95 | NeoForge version verified against maven metadata |
 | 26.3 | Wilderness Bound | 2026-09-15 | 25 | 0.167.0+26.3 | 26.3.0.119 | |
 | 26.4 | Deep Freeze | 2026-12-08 | 25 | 0.169.3+26.4 | 26.4.0.21-beta | NeoForge 26.4 line still beta |
 
 Toolchain (from Fabric blog for 26.4 + plugin registries):
 - Gradle **9.8.0**, Fabric Loom **1.19.x**, Fabric Loader **0.20.1**, ModDevGradle **2.0.150**,
-  Stonecutter **0.8.x** (`dev.kikugie.stonecutter`, repo `https://maven.kikugie.dev/releases`).
+  Stonecutter **0.10.1** (`dev.kikugie.stonecutter`, repo `https://maven.kikugie.dev/releases`).
 - Fabric API for 26.4 removed several registries (`BlockEntityRendererRegistry`,
   `EntityRendererRegistry`, `ArgumentTypeRegistry`, `PoiHelper`) — not used by this mod, but noted.
 - Fabric API 0.167.0+ adds `KeyMappingHelper.registerKeyMapping(KeyMapping, KeyMappingContext)`;
@@ -146,24 +150,50 @@ Scaled back or not feasible on vanilla post-chains (reasons):
 - The wiki's Deep Freeze trailer row lists "December 8, 2028" — treated as a typo for 2026 and
   recorded as such in docs/REFERENCE_MAP.md.
 
-## 6. First-build verification checklist (for the next person with a real toolchain)
+## 6. First-build verification checklist (build half done 2026-12-12; runtime half still open)
 
-1. `gradle wrapper --gradle-version 9.8.0` (wrapper jar is intentionally absent).
-2. Fix `versions/26.2-fabric/gradle.properties` fabric_api_version from Modrinth (placeholder).
-3. Build `:1.21.11-fabric:build` and `:1.21.11-neoforge:build` first (both eras share code; the
-   1.21.11 pair validates the mojmap path, the 26.x pair validates unobfuscated resolution).
-4. If Loom's `officialMojangMappings()` is unavailable via `the<...>()`, switch to the
-   documented accessor; if NeoForge mods.toml validation complains about the loader version range,
-   use the MDG 2.x docs format.
-5. Run client on 1.21.11 + 26.4 per loader; confirm mixins applied (search log for
-   "trailers_edition"), `/trailer template orbit` plays, chain loads (log "Post chain applied"),
-   toggle F8/F9/F10, force a chain failure (rename a chain file in a resource pack) and confirm
-   the disable-and-continue toast.
-6. Confirm keybind rebinding, config persistence across restart, particle budget effect, and a
-   server/LAN join (mod is client-only; fabric.mod.json `environment: client`, mods.toml side
-   CLIENT).
-7. Record FPS per tier vs vanilla (hardware, resolution, render distance) and paste into this
-   file. (Not measurable in this sandbox.)
+Build-side results (real toolchain, Gradle 9.8.0 + Loom 1.19.7 + MDG 2.0.150 + Stonecutter 0.10.1):
+- [x] `:target:build` passes for all 10 targets; jars in `dist/` (mod + sources jars).
+- [x] Jar spot-checks: per-era mixin sets correct in every jar (1.21.11: Camera/GameRenderer/
+  GuiLetterbox/ItemInHandRenderer; 26.1: +GuiExtractLetterbox; 26.2+: HudLetterbox; 26.3+:
+  +GameRendererPost), per-era mixin jsons renamed to `trailers_edition.mixins.json`, only that
+  config referenced by fabric.mod.json / neoforge.mods.toml (extra 26.x mixin jsons are inert in
+  the 1.21.11 neoforge jar — cosmetic cleanup left open), access widener present in fabric jars,
+  fabric.mod.json expands version + `minecraft >= 1.21.11`, mods.toml has CLIENT side and
+  minecraft range.
+- [x] Fabric 1.21.11 jar is remapped to intermediary and the mixin annotation strings were
+  rewritten in place by Loom (no separate refmap file; modern Loom behavior).
+- [x] NeoForge 1.21.11/26.x jars keep official names (NeoForge runs on mojmap; no remap needed).
+
+Runtime-side (NOT verified — no display/GPU in the sandbox):
+- [ ] Run client on 1.21.11 + 26.4 per loader; confirm mixins applied (search log for
+  "trailers_edition"), `/trailer template orbit` plays, chain loads (log "Post chain applied"),
+  toggle F8/F9/F10, force a chain failure and confirm the disable-and-continue toast.
+- [ ] Keybind rebinding, config persistence across restart, particle budget effect, server/LAN join
+  (mod is client-only; fabric.mod.json `environment: client`, mods.toml side CLIENT).
+- [ ] FPS per tier vs vanilla (hardware, resolution, render distance). Not measurable here.
+
+### 6a. Build-pass findings (stonecutter/loader gotchas actually hit)
+- Stonecutter 0.10.1: the ACTIVE node (vcsVersion, here `1.21.11-fabric`) compiles the raw
+  `src/main` sources directly, unprocessed. `stonecutter { files { disable(...) } }` only affects
+  generated sources of the other nodes — it does NOT exclude anything from the active node's raw
+  compile. Loader isolation therefore needs plain Gradle `sourceSets.main.java.exclude(...)` in
+  each per-loader buildscript, in addition to `files.disable` for the generated nodes. Patterns
+  must be valid Ant-style file patterns (`java/com/trailersedition/<loader>/**`); a bare trailing
+  slash (".../neoforge/") matches nothing.
+- Raw sources must be in the vcsVersion's API state (1.21.11): the unselected conditional branch is
+  kept inside `/* */` so the raw compile sees valid 1.21.11 code.
+- `PoseStack.rotateDegrees(Axis,float)` exists only from 26.3 on (verified by `javap` on the
+  NeoForm-recompiled vanilla jars for each version); 26.1/26.2 still use
+  `mulPose(Quaternionf)`. Conditional boundary is `>=26.3`, not `>=26.1`.
+- 1.21.11 hand renderer is `ItemInHandRenderer` with `renderHandsWithItems(float, PoseStack,
+  SubmitNodeCollector, LocalPlayer, int)` — the old `HeldItemRenderer` name does not exist in
+  1.21.11 official mappings (mixin renamed accordingly).
+- `GameRenderer.getFov(Camera,float,boolean)` is private in both eras; access widener covers it.
+  Its FOV override path must go through `Double` (config stores doubles) with `.floatValue()` at
+  the callback.
+- NeoForge version numbers must be taken from the maven metadata (`maven-metadata.xml`), not
+  guessed from the MC version: 21.11.48, 26.1.2.130, 26.2.0.95, 26.3.0.119, 26.4.0.21-beta.
 
 ## 7. Preset ↔ STYLE_GUIDE comparison
 
