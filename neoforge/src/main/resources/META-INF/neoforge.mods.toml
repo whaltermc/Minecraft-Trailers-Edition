@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+issueTrackerURL=""
+
+[[mods]]
+modId="trailers_edition"
+version="${version}"
+displayName="Trailers Edition"
+description='''
+Client-side cinematic toolkit: trailer-style camera, grading, and post effects.
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+'''
+authors=""
+license="MIT"
+
+[[dependencies.trailers_edition]]
+modId="neoforge"
+type="required"
+versionRange="[1,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.trailers_edition]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.11,)"
+ordering="NONE"
+side="CLIENT"

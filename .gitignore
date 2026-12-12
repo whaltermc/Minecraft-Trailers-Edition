@@ -1,0 +1,36 @@
+# build outputs
+build/
+dist/
+out/
+classes/
+
+# gradle
+.gradle/
+!gradle/wrapper/gradle-wrapper.properties
+
+# minecraft run directories
+run/
+runs/
+
+# jars anywhere (jars are built artifacts, never source)
+*.jar
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# reference media (style references are described in docs/, never committed)
+references/*.png
+references/*.jpg
+references/*.jpeg
+references/*.gif
+references/*.mp4
+references/*.mov
+references/*.webm
+
+# logs
+*.log
