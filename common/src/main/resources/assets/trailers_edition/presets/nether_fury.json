@@ -1,0 +1,8 @@
+{
+  "name": "nether_fury",
+  "camera": { "letterboxAspect": 2.39, "fovMultiplier": 0.95, "damping": 0.6, "handheldShake": 0.45, "hideHud": true },
+  "shaders": { "tier": "CINEMATIC" },
+  "animation": { "handSway": 1.0, "bodyLean": 1.0, "impactShake": 1.0, "sprintFovEase": 1.0 },
+  "vfx": { "dustMotes": 0.5, "glowBoost": 1.0, "impactParticles": 1.0 },
+  "atmosphere": { "goldenHour": false, "fogStrength": 0.7, "sunGlow": 1.0, "skyGradient": 0.4 }
+}

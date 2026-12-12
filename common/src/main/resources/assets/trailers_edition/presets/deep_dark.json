@@ -1,0 +1,8 @@
+{
+  "name": "deep_dark",
+  "camera": { "letterboxAspect": 2.39, "fovMultiplier": 0.85, "damping": 0.9, "handheldShake": 0.2, "hideHud": true },
+  "shaders": { "tier": "CINEMATIC" },
+  "animation": { "handSway": 0.9, "bodyLean": 0.9, "impactShake": 1.0 },
+  "vfx": { "dustMotes": 0.3, "glowBoost": 1.0, "weatherSoften": 0.2 },
+  "atmosphere": { "goldenHour": false, "blueHour": true, "fogStrength": 0.8, "sunGlow": 0.1, "skyGradient": 0.2 }
+}

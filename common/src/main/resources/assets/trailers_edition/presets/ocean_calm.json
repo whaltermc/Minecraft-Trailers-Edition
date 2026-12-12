@@ -1,0 +1,8 @@
+{
+  "name": "ocean_calm",
+  "camera": { "letterboxAspect": 2.39, "fovMultiplier": 1.0, "damping": 0.9, "handheldShake": 0.0, "hideHud": true },
+  "shaders": { "tier": "HIGH" },
+  "animation": { "handSway": 0.3, "bodyLean": 0.3, "underwaterBob": 0.8 },
+  "vfx": { "dustMotes": 0.6, "fireflies": 0.2, "glowBoost": 0.3 },
+  "atmosphere": { "goldenHour": false, "blueHour": true, "fogStrength": 0.45, "sunGlow": 0.4, "skyGradient": 0.9 }
+}

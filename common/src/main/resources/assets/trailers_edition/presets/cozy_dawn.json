@@ -1,0 +1,8 @@
+{
+  "name": "cozy_dawn",
+  "camera": { "letterboxAspect": 2.0, "fovMultiplier": 1.1, "damping": 0.85, "handheldShake": 0.05, "hideHud": true },
+  "shaders": { "tier": "HIGH" },
+  "animation": { "handSway": 0.7, "bodyLean": 0.5, "impactShake": 0.4 },
+  "vfx": { "dustMotes": 1.0, "fireflies": 0.4, "glowBoost": 0.5 },
+  "atmosphere": { "goldenHour": true, "fogStrength": 0.35, "sunGlow": 0.9, "skyGradient": 0.8 }
+}

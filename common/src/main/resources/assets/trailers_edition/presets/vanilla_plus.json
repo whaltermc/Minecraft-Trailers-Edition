@@ -1,0 +1,8 @@
+{
+  "name": "vanilla_plus",
+  "camera": { "letterboxAspect": 2.39, "fovMultiplier": 1.0, "damping": 0.72, "handheldShake": 0.0, "hideHud": false },
+  "shaders": { "tier": "MEDIUM" },
+  "animation": { "handSway": 0.2, "bodyLean": 0.2, "impactShake": 0.2 },
+  "vfx": { "dustMotes": 0.3, "fireflies": 0.3, "glowBoost": 0.2 },
+  "atmosphere": { "goldenHour": true, "blueHour": true, "fogStrength": 0.2, "sunGlow": 0.2, "skyGradient": 0.3 }
+}

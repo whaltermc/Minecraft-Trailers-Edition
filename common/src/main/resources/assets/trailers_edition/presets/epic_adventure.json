@@ -1,0 +1,8 @@
+{
+  "name": "epic_adventure",
+  "camera": { "letterboxAspect": 2.39, "fovMultiplier": 0.9, "damping": 0.8, "handheldShake": 0.15, "hideHud": true },
+  "shaders": { "tier": "CINEMATIC" },
+  "animation": { "handSway": 0.4, "bodyLean": 0.8, "impactShake": 0.8, "sprintFovEase": 0.8 },
+  "vfx": { "dustMotes": 0.8, "glowBoost": 0.7, "impactParticles": 0.9 },
+  "atmosphere": { "goldenHour": true, "blueHour": true, "fogStrength": 0.6, "sunGlow": 0.8, "skyGradient": 0.7 }
+}
