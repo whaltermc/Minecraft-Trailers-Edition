@@ -40,7 +40,6 @@ public final class TrailerCommands {
 
         root.then(literal("path")
                 .then(literal("add").executes(ctx -> {
-                    adapter.client(ctx.getSource()).gameRenderer.getMainCamera();
                     CinematicCamera.get().getPathPlayer().addKeyframeFromCamera(adapter.client(ctx.getSource()));
                     adapter.feedback(ctx.getSource(), "Keyframe "
                             + CinematicCamera.get().getPathPlayer().path().size() + " added");

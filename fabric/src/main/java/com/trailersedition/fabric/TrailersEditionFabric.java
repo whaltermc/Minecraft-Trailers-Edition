@@ -27,6 +27,7 @@ public final class TrailersEditionFabric implements ClientModInitializer {
                 Keybinds.pollKeybinds(client);
             }
             TrailersEdition.onClientTick(client);
+            TrailersEdition.onFrame(client, 0.0f);
         });
     }
 

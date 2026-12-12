@@ -132,10 +132,8 @@ Scaled back or not feasible on vanilla post-chains (reasons):
   signatures fail silently (feature no-ops) rather than crash — check the log line count on first
   run.
 - Access widener/transformer for `Camera#setRotation(FF)`/`setPosition(DDD)`: AW namespace `named`
-  assumed valid under mojmap; NeoForge AT file not yet added (camera on NeoForge relies on the
-  same mixin path, so if the AW fails on NeoForge, add
-  `neoforge/src/main/resources/META-INF/accesstransformer.cfg` with
-  `public net.minecraft.client.Camera setRotation(FF)V` / `setPosition(DDD)V`).
+  assumed valid under mojmap; the NeoForge AT (`META-INF/accesstransformer.cfg`) is present but
+  its named-member syntax must be validated against MDG 2.x on first build.
 - Post chain JSON schema is the 1.21.2+ `post_effect` format. The 26.x schema (and whether
   `minecraft:post/blit` still exists / inputs renamed) is unverified; the GLSL guards the
   uniform-block rename (`ProjMat` → `Projection`) behind stonecutter conditions, but the JSON
