@@ -1,0 +1,17 @@
+{
+  "vertex_shader": "trailers_edition:post/composite",
+  "fragment_shader": "trailers_edition:post/composite",
+  "samplers": [
+    { "name": "In" }
+  ],
+  "uniforms": [
+    { "name": "Tonemap", "type": "float", "count": 1, "values": [1.0] },
+    { "name": "GradeWarm", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "GradeCool", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Vignette", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Grain", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Chromatic", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "FogStrength", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "BloomStrength", "type": "float", "count": 1, "values": [0.0] }
+  ]
+}
