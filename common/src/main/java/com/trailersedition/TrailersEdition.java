@@ -40,13 +40,13 @@ public final class TrailersEdition {
     public static void onClientTick(net.minecraft.client.Minecraft client) {
         TrailersConfig.tickToasts(client);
         CinematicCamera.get().tick(client);
-        Keybinds.tick(client);
         ParticleBudget.get().tick();
         AmbientParticles.get().tick(client);
         WeatherFx.get().tick(client);
         GradeController.get().tick(client);
         HandSway.get().tick(client);
         ImpactEffects.get().tick(client);
+        PostEffectManager.get().tickAutoDrop(client);
     }
 
     public static void onFrame(net.minecraft.client.Minecraft client, float partialTick) {

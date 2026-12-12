@@ -1,12 +1,14 @@
 package com.trailersedition.fabric;
 
 import com.trailersedition.TrailersEdition;
+import com.trailersedition.input.Keybinds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 public final class TrailersEditionFabric implements ClientModInitializer {
@@ -14,15 +16,28 @@ public final class TrailersEditionFabric implements ClientModInitializer {
     public void onInitializeClient() {
         TrailersEdition.init();
         TrailersEdition.registerCommands();
+
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 TrailersCommandsFabric.register(dispatcher));
-        ClientTickEvents.END_CLIENT_TICK.register(TrailersEdition::onClientTick);
-        WorldRenderEvents.START.register(ctx -> {
-            net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
-            TrailersEdition.onFrame(client, ctx.tickCounter().getGameTimeDeltaPartialTick(false));
+
+        registerKeybinds();
+
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
+            if (client.isWindowActive() && client.screen == null) {
+                Keybinds.pollKeybinds(client);
+            }
+            TrailersEdition.onClientTick(client);
         });
-        net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.WORLD_UNLOAD.register((screen, newScreen) -> {
-            if (newScreen == null) TrailersEdition.onWorldUnload();
-        });
+    }
+
+    private static void registerKeybinds() {
+        //? if >=26.1 {
+        java.util.function.Consumer<KeyMapping> registrar = mapping ->
+                net.fabricmc.fabric.api.client.keybinding.v1.KeyMappingHelper.registerKeyMapping(mapping);
+        //? } else {
+        java.util.function.Consumer<KeyMapping> registrar = mapping ->
+                net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.registerKeyBinding(mapping);
+        //? }
+        Keybinds.registerFabric(registrar);
     }
 }

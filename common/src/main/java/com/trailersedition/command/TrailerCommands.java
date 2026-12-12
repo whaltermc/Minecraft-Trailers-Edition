@@ -139,6 +139,12 @@ public final class TrailerCommands {
                     return 1;
                 })));
 
+        root.then(literal("shot").executes(ctx -> {
+            boolean ok = com.trailersedition.util.ShotMetadata.capture(adapter.client(ctx.getSource()));
+            adapter.feedback(ctx.getSource(), ok ? "Shot captured to screenshots/trailers_edition/" : "Capture failed");
+            return ok ? 1 : 0;
+        }));
+
         root.then(literal("reload").executes(ctx -> {
             TrailersConfig.load();
             PostEffectManager.get().refreshFromConfig();
