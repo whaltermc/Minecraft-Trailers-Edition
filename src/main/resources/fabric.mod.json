@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "trailers_edition",
+  "version": "${version}",
+  "name": "Trailers Edition",
+  "description": "Client-side cinematic toolkit: trailer-style camera, grading, and post effects. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
+  "authors": [],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.trailersedition.fabric.TrailersEditionFabric"
+    ]
+  },
+  "accessWidener": "trailers_edition.accesswidener",
+  "mixins": [
+    "trailers_edition.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": ">=1.21.11"
+  },
+  "suggests": {
+    "modmenu": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {}
+    }
+  }
+}
