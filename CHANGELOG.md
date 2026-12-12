@@ -5,6 +5,17 @@ Not an official Minecraft product. Not approved by or associated with Mojang or 
 
 ## Unreleased
 
+- FIXED: post chains rewritten for the actual 1.21.11/26.x post-effect format (the previous
+  format never loaded, so the built-in look was not applied at all).
+- Depth-based depth-of-field and distance fog on 1.21.11-26.2 (depth buffer is not reachable in
+  26.3/26.4 chains yet); horizon haze elsewhere.
+- Plug and play: cinematic tier, letterbox + hidden HUD, boosted VFX/atmosphere all default on;
+  F8 toggles cinematic mode.
+- Random trailer-style emote beats (swing / look-at / crouch flash) during cinematic mode and
+  path playback, toggle in config.
+- Original procedurally-drawn environment textures: soft trailer-style sun, moon phases, softer
+  rain and snow (version-stable vanilla slots; no Mojang art copied).
+
 - Reworked the post-process look into a filmic composite: real thresholded bloom, anamorphic
   streak, S-curve contrast, saturation, teal/gold split toning, horizon haze, filmic vignette,
   edge chromatic aberration, animated grain.

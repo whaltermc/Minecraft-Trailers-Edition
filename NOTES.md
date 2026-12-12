@@ -173,7 +173,46 @@ Runtime-side (NOT verified — no display/GPU in the sandbox):
   (mod is client-only; fabric.mod.json `environment: client`, mods.toml side CLIENT).
 - [ ] FPS per tier vs vanilla (hardware, resolution, render distance). Not measurable here.
 
-### 6a. Post-look rework (after first user playtest)
+### 6a. Post-look rework, round 2 (root cause: chain format never loaded)
+
+The round-1 rework was still invisible in game: the shipped chains used the pre-1.21.2 post-effect
+format ("program"/"name"/"id", namespaced custom targets, separate program JSON + vertex shader)
+while 1.21.11 AND 26.x both use the new format (vertex_shader/fragment_shader, sampler_name/target,
+std140 UBO uniforms, plain target names, shared core screenquad/screentriangle vertex shaders).
+The chains therefore failed to load and the fallback silently left vanilla rendering.
+
+- Chains and the composite shader rewritten in the new format, verified against the vanilla
+  post_effect/shaders assets extracted from the per-version jars.
+- Per-era dialects handled with era resource override dirs (src/v263, src/v264), first in
+  srcDirs order + DuplicatesStrategy.EXCLUDE on processResources/Jar/sourcesJar:
+  - <=26.2: `core/screenquad` vertex shader, fragment without layout locations, and the
+    `minecraft:main` **depth buffer bound via `use_depth_buffer: true`** (proven supported by
+    vanilla transparency.json in these versions). Enables **depth-based DoF (center autofocus)**
+    and **distance fog**.
+  - 26.3: layout-location dialect (matches vanilla blit.fsh), screenquad, no depth input.
+  - 26.4: screentriangle vertex shader, layout-location dialect, no depth input. Vanilla no
+    longer ships any use_depth_buffer chain in 26.3/26.4; depth support there is unproven, so
+    DoF/distance fog are disabled rather than risking a chain load failure. Revisit.
+- Shader uniforms moved into a `TrailerConfig` std140 UBO; shader program JSON deleted (new
+  format reads samplers/uniform blocks from GLSL).
+- Blit pass always provides `BlitConfig.ColorModulate` explicitly.
+- Plug-and-play defaults: shaders tier CINEMATIC, cinematic mode (letterbox + HUD hidden) ON,
+  VFX/atmosphere strengths raised to the epic_adventure preset values. F8 still toggles
+  cinematic mode off for normal play.
+- New EmoteDirector (client tick): while cinematic mode or path playback is active it schedules
+  random cosmetic beats - arm swing (SwingAnimation.DEFAULT on >=26.3), eased look-at toward the
+  nearest entity (or a glance point), short crouch flash. Cosmetic only; disabled in config
+  (Animation > Trailer emotes).
+
+### 6a-2. Original environment textures
+
+Shipped hand-generated (procedural, no tracing) replacements for version-stable vanilla
+environment textures in the `minecraft` namespace: celestial/sun.png (soft warm glow disc),
+celestial/moon/*.png (soft pale discs with phase terminators), rain.png (sparse soft
+vertically-seamless streaks), snow.png (soft seamless dots). Particle sprite paths are NOT
+version-stable (26.4 removed end_rod/small_flame pngs) - custom particle textures would need
+per-version particle registration and were deferred. These are always-on (resource overrides
+cannot be runtime-toggled); removing the files reverts to vanilla art.
 The first playable build felt like "vanilla with a filter": the composite shader was a ±10% channel
 tint, an 8-tap bloom, and a screen-corner haze. Reworked into an actual filmic composite:
 soft-knee thresholded dual-scale bloom + an anamorphic horizontal highlight streak, an S-curve
