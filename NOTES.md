@@ -1,0 +1,176 @@
+# NOTES
+
+Engineering notes, decisions, and honest status. Last updated: 2026-12-12.
+
+## 0. Environment reality (read first)
+
+This project was built in a sandbox with **no JDK, no Gradle, and no direct network access**
+(`java`, `gradle` not installed; outbound curl blocked). Therefore:
+
+- **No Gradle build was run. Nothing is compile-verified.** The source is written against the
+  documented APIs below and must be treated as "expected to compile after the verification pass in
+  section 6".
+- **No runClient was possible.** No FPS numbers, no title-screen/world smoke test, no shader chain
+  runtime validation. Every runtime claim in README/docs is design intent, not a measurement.
+- Jars could not be produced into `dist/` (empty by design; also `.gitignore`d).
+- Git history notes: the one-shot time budget meant some commits bundle more than one subsystem
+  (e.g. camera commit includes the first shader/compat files). Logical grouping is approximate.
+
+## 1. Verified version table
+
+Researched from official sources on 2026-12-12 (see docs/REFERENCE_MAP.md for URLs).
+
+| MC version | Drop name | Release date | Java | Fabric API | NeoForge | Loader notes |
+|---|---|---|---|---|---|---|
+| 1.21.11 | Mounts of Mayhem | 2025-12-09 | 21 | 0.141.7+1.21.11 | 21.11.0-beta | last 1.x version; obfuscated (experimental unobf variant existed) |
+| 26.1 | Tiny Takeover | 2026-03-24 | 25 | 0.155.4+26.1.2 (for 26.1.2) | 26.1.2 | first year.drop version; **fully unobfuscated** |
+| 26.2 | Chaos Cubed | 2026-06-16 | 25 | **UNVERIFIED — placeholder 0.158.0+26.2** | 26.2.0.35-beta | check Modrinth before first build |
+| 26.3 | Wilderness Bound | 2026-09-15 | 25 | 0.167.0+26.3 | 26.3.0.119 | |
+| 26.4 | Deep Freeze | 2026-12-08 | 25 | 0.169.3+26.4 | 26.4.0.21-beta | NeoForge 26.4 line still beta |
+
+Toolchain (from Fabric blog for 26.4 + plugin registries):
+- Gradle **9.8.0**, Fabric Loom **1.19.x**, Fabric Loader **0.20.1**, ModDevGradle **2.0.150**,
+  Stonecutter **0.8.x** (`dev.kikugie.stonecutter`, repo `https://maven.kikugie.dev/releases`).
+- Fabric API for 26.4 removed several registries (`BlockEntityRendererRegistry`,
+  `EntityRendererRegistry`, `ArgumentTypeRegistry`, `PoiHelper`) — not used by this mod, but noted.
+- Fabric API 0.167.0+ adds `KeyMappingHelper.registerKeyMapping(KeyMapping, KeyMappingContext)`;
+  older versions use `KeyBindingHelper.registerKeyBinding(KeyMapping)`. Handled by stonecutter
+  conditionals in `fabric/.../TrailersEditionFabric.java` (>=26.1 branch uses KeyMappingHelper with
+  single-arg call — **verify the context overload is optional**).
+
+## 2. Mapping decision
+
+One naming scheme everywhere: **official Mojang names**.
+- 1.21.11 (Fabric): `loom.officialMojangMappings()`.
+- 26.x: jars are unobfuscated with Mojang's own names; no mappings layer needed (NeoForge always
+  used them).
+- Consequence: shared `common` code and mixins can use one set of names across all 10 targets.
+- Risk: some Mojang names changed between 1.21.11 and 26.x (26.2 primer documents e.g.
+  `LevelRenderer` constructor overhaul, `GpuFormat`, `BlendFactor`, uniform blocks). The mod only
+  touches a small API surface (Camera, GameRenderer.getFov/render, HeldItemRenderer) — see
+  section 6 checklist.
+
+## 3. Architecture decisions
+
+- **Stonecutter multi-version** with node names `<mc>-<loader>` (10 nodes). Loader dimension is
+  carried by node name + `versions/<node>/gradle.properties` (`mc`, `loader`, `java`,
+  `fabric_api_version`/`neoforge_version`). Stonecutter consts: `fabric`, `neoforge`,
+  `unobfuscated` (>=26.1).
+- **Shared `common` uses vanilla classes only** (no loader APIs), so the same mixin set works on
+  both loaders. Loader entrypoints are thin and live in `fabric/` and `neoforge/`.
+- **No config library**: config is Gson JSON at `config/trailers_edition.json`; paths saved under
+  `config/trailers_edition/paths/<name>.json`; exported presets under
+  `config/trailers_edition/presets/`.
+- **Mixins, all `require = 0` + `defaultRequire: 0`**: any injection that fails to apply on some
+  version degrades to a warning, never a crash. Camera/letterbox/FOV/hand-sway all have
+  event-based or degraded fallbacks where possible (NeoForge camera angles via ViewportEvent would
+  be an alternative; we kept the vanilla mixin approach cross-loader).
+- **Post-effect pipeline**: vanilla post-chain system only (no Iris/OptiFine dependency). One
+  custom composite program (`assets/trailers_edition/shaders/post/composite.*`) + 23 per-tier
+  chain JSONs under `assets/trailers_edition/post_effect/` (4 tiers + per-feature-off variants +
+  golden/blue-hour variants). Applied via reflection over the vanilla `GameRenderer` chain-loader
+  method (`setPostEffect` / older `loadEffect`), so one jar-side code path covers 1.21.11 and 26.x
+  without compile-time API risk.
+- **Fallbacks**: chain load failure → log pass, permanently disable built-in chain for the
+  session, toast the user; Iris-like mod detected → chain disabled + one-time toast; FPS < 25 for
+  ~5 s → auto tier drop with toast.
+
+## 4. Features: what is real, what is scaled back
+
+Fully implemented (code complete, pending compile/runtime verification):
+- Cinematic mode: letterbox (default 2.39), HUD hide via vanilla `options.hideGui` (with restore),
+  damping/smoothing, FOV multiplier, handheld shake, impact camera shake.
+- Keyframe paths: record (keypad + / `/trailer path add`), Catmull-Rom + linear sampling, yaw
+  shortest-arc interpolation, play/stop/loop with speed, save/load JSON, clear/remove.
+- Freecam as a "dolly rig": virtual camera glides along view direction; WASD/jump/sneak move the
+  rig in place; speed via `/trailer freecam faster|slower` (keypad +/- were taken by record keys;
+  adjust in config). The real player never teleports; server sees normal movement.
+- Shot templates: cliff_edge_reveal, underwater_drift, cave_descent, village_pull_back,
+  nether_fly_through, orbit, dolly, crane, push_in.
+- Client commands: full `/trailer` tree (path/template/preset/cinematic/freecam/shot/reload/list),
+  shared Brigadier builder parameterized per loader source type.
+- Keybinds (own category): F8/F9/F10, keypad +, keypad Enter, keypad 0 — all rebindable.
+- Config screen: two-column vanilla widget screen with live-value sliders/toggles, tier cycler,
+  preset cycler; saves on close; toast/action-bar confirmations.
+- Presets: 6 built-in JSONs + import/export; presets overlay onto defaults (missing keys keep
+  defaults).
+- Post pipeline: tier chains (Low: grade+vignette+light bloom; Medium: +fog; High/Cinematic:
+  +grain+lens CA), ACES-ish tonemap inside composite; golden/blue-hour chain switching by world
+  time; auto tier drop; Iris/Sodium/Oculus/Embeddium detection.
+- Animation: hand sway with inertia (mixin + NeoForge RenderHandEvent), landing/hit camera shake,
+  body lean math (camera-proxy only), underwater bob value (exposed; needs hook).
+- VFX: ambient dust motes, fireflies at night, cave dust, ember rise near lava, rain/thunder mist,
+  landing dust; all vanilla particle types; budget + spawn-rate sliders.
+
+Scaled back or not feasible on vanilla post-chains (reasons):
+- **AO, real depth-of-field, motion blur, god rays**: vanilla post chains in this era sample color
+  targets; reliable depth/velocity/normal access from a mod-supplied chain JSON could not be
+  verified for 1.21.11–26.4. Rather than ship chains that fail to load, these passes are not in
+  the chain files; `Shaders.passes` keeps the keys so the config schema is forward-compatible.
+- **Water reflections/foam, foliage sway**: core-shader territory with per-version GL differences
+  (26.x uniform blocks); explicitly deferred (allowed by the brief's feasibility note).
+- **Custom particle types/textures**: shipped VFX uses vanilla particle types only; custom
+  `particles/` + `textures/` remain future work (needs datagen + per-version atlas checks).
+- **Per-pass toggle granularity**: config pass toggles map to the shipped per-feature-off chain
+  variants (single pass off at a time). Arbitrary combinations would require runtime-generated
+  chain resources, which vanilla's ResourceManager cannot load from `config/`.
+- **Handheld shake while a path plays**: intentionally disabled during path playback (paths carry
+  their own roll/FOV; shake would fight the recorded intent).
+- **Ambient audio**: none. Only original/CC0 audio would be acceptable; none was produced, so the
+  feature is absent rather than half-done.
+
+## 5. Known issues / risks
+
+- Stonecutter 0.8 Kotlin DSL details (settings block shape, `stonecutter.const(...)`,
+  central-script gating via `stonecutter.current.isActive`) are written from public template
+  knowledge and **must be checked against the 0.8 wiki on first build**.
+- The `plugins {}` + `apply(plugin = ...)` pattern in `build.gradle.kts` (Loom/MDG per loader) is
+  the standard workaround for loader-conditional builds; if Loom's `officialMojangMappings()`
+  accessor path differs (`the<LoomGradleExtensionAPI>()`), adjust to `extensions.getByType`.
+- Mixin targets (`Camera.setup`, `GameRenderer.getFov`, `GameRenderer.render`,
+  `HeldItemRenderer.renderHandsWithItems`) use name-only matching with `require = 0`; wrong
+  signatures fail silently (feature no-ops) rather than crash — check the log line count on first
+  run.
+- Access widener/transformer for `Camera#setRotation(FF)`/`setPosition(DDD)`: AW namespace `named`
+  assumed valid under mojmap; NeoForge AT file not yet added (camera on NeoForge relies on the
+  same mixin path, so if the AW fails on NeoForge, add
+  `neoforge/src/main/resources/META-INF/accesstransformer.cfg` with
+  `public net.minecraft.client.Camera setRotation(FF)V` / `setPosition(DDD)V`).
+- Post chain JSON schema is the 1.21.2+ `post_effect` format. The 26.x schema (and whether
+  `minecraft:post/blit` still exists / inputs renamed) is unverified; the GLSL guards the
+  uniform-block rename (`ProjMat` → `Projection`) behind stonecutter conditions, but the JSON
+  format differences for 26.x are **not** yet conditionally split — likely first thing to fix on
+  26.x runs.
+- `ShotMetadata` uses `registryAccess().lookupOrThrow(...)` (1.21.2+ API) and `Screenshot.grab`
+  via defensive try/catch.
+- `TrailersConfig.load()` merge logic round-trips through Gson; it works but is not elegant — a
+  small refactor (per-section `fromJson` into fresh instances) would be cleaner.
+- The wiki's Deep Freeze trailer row lists "December 8, 2028" — treated as a typo for 2026 and
+  recorded as such in docs/REFERENCE_MAP.md.
+
+## 6. First-build verification checklist (for the next person with a real toolchain)
+
+1. `gradle wrapper --gradle-version 9.8.0` (wrapper jar is intentionally absent).
+2. Fix `versions/26.2-fabric/gradle.properties` fabric_api_version from Modrinth (placeholder).
+3. Build `:1.21.11-fabric:build` and `:1.21.11-neoforge:build` first (both eras share code; the
+   1.21.11 pair validates the mojmap path, the 26.x pair validates unobfuscated resolution).
+4. If Loom's `officialMojangMappings()` is unavailable via `the<...>()`, switch to the
+   documented accessor; if NeoForge mods.toml validation complains about the loader version range,
+   use the MDG 2.x docs format.
+5. Run client on 1.21.11 + 26.4 per loader; confirm mixins applied (search log for
+   "trailers_edition"), `/trailer template orbit` plays, chain loads (log "Post chain applied"),
+   toggle F8/F9/F10, force a chain failure (rename a chain file in a resource pack) and confirm
+   the disable-and-continue toast.
+6. Confirm keybind rebinding, config persistence across restart, particle budget effect, and a
+   server/LAN join (mod is client-only; fabric.mod.json `environment: client`, mods.toml side
+   CLIENT).
+7. Record FPS per tier vs vanilla (hardware, resolution, render distance) and paste into this
+   file. (Not measurable in this sandbox.)
+
+## 7. Preset ↔ STYLE_GUIDE comparison
+
+Preset values were written directly from docs/STYLE_GUIDE.md per-reference mappings. Gaps to
+close after runtime testing: true god rays (not feasible yet), DoF strength per preset (not
+feasible yet), snow sparkle (snow-biome check not implemented — dustMotes doubles for it), pollen
+as distinct from dust (same channel). Everything else in the preset table matches the shipped
+values.
