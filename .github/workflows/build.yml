@@ -1,0 +1,62 @@
+name: Build
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    fail-fast: false
+    strategy:
+      matrix:
+        target:
+          - 1.21.11-fabric
+          - 1.21.11-neoforge
+          - 26.1-fabric
+          - 26.1-neoforge
+          - 26.2-fabric
+          - 26.2-neoforge
+          - 26.3-fabric
+          - 26.3-neoforge
+          - 26.4-fabric
+          - 26.4-neoforge
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDKs
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.8.0
+          cache-read-only: false
+
+      - name: Build
+        run: gradle --console=plain --stacktrace ":${{ matrix.target }}:build"
+
+      - name: Collect jars
+        run: |
+          mkdir -p dist
+          find "versions/${{ matrix.target }}/build/libs" -name "*.jar" ! -name "*-sources.jar" -exec cp {} dist/ \;
+
+      - name: Upload jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: trailers_edition-${{ matrix.target }}
+          path: dist/*.jar
+          if-no-files-found: error
