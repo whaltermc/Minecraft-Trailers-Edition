@@ -1,0 +1,61 @@
+{
+  "targets": {
+    "trailers_edition:swap": {}
+  },
+  "passes": [
+    {
+      "program": "trailers_edition:post/composite",
+      "inputs": [
+        {
+          "name": "In",
+          "id": "minecraft:main",
+          "bilinear": true
+        }
+      ],
+      "output": "trailers_edition:swap",
+      "uniforms": {
+        "Tonemap": [
+          1.0
+        ],
+        "GradeWarm": [
+          0.45
+        ],
+        "Vignette": [
+          0.0
+        ],
+        "BloomStrength": [
+          0.75
+        ],
+        "FogStrength": [
+          0.0
+        ],
+        "Grain": [
+          0.4
+        ],
+        "Chromatic": [
+          0.0
+        ],
+        "Flare": [
+          0.0
+        ],
+        "Contrast": [
+          0.55
+        ],
+        "Saturation": [
+          1.15
+        ]
+      }
+    },
+    {
+      "program": "minecraft:post/blit",
+      "inputs": [
+        {
+          "name": "In",
+          "id": "trailers_edition:swap",
+          "bilinear": true
+        }
+      ],
+      "output": "minecraft:main"
+    }
+  ]
+}

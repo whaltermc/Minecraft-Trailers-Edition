@@ -173,7 +173,23 @@ Runtime-side (NOT verified — no display/GPU in the sandbox):
   (mod is client-only; fabric.mod.json `environment: client`, mods.toml side CLIENT).
 - [ ] FPS per tier vs vanilla (hardware, resolution, render distance). Not measurable here.
 
-### 6a. Build-pass findings (stonecutter/loader gotchas actually hit)
+### 6a. Post-look rework (after first user playtest)
+The first playable build felt like "vanilla with a filter": the composite shader was a ±10% channel
+tint, an 8-tap bloom, and a screen-corner haze. Reworked into an actual filmic composite:
+soft-knee thresholded dual-scale bloom + an anamorphic horizontal highlight streak, an S-curve
+contrast blend, saturation blend, luma-based split toning (teal shadows / gold highlights, pushed
+by the golden/blue chain variants), horizon-weighted atmospheric haze, edge-only chromatic
+aberration, filmic vignette with edge desaturation, and finer animated grain.
+- Chain JSONs are generated for every pass combination per tier (2^n combos x
+  base/golden/blue), so any set of config pass toggles resolves to a real chain asset
+  (`<tier>_no_<pass1>_<pass2>[_golden|_blue].json`).
+- The config pass toggles are now wired into chain selection (they previously were not:
+  `disabledPass` was never set from config). Config keys `god_rays`, `ambient_occlusion`,
+  `depth_of_field`, `motion_blur` remain no-ops - those passes are still deferred (section 4).
+- New shader uniforms: `Contrast`, `Saturation`, `Flare`; defaults live in
+  `shaders/post/composite.json`, per-tier values in the generated `post_effect/*.json`.
+
+### 6b. Build-pass findings (stonecutter/loader gotchas actually hit)
 - Stonecutter 0.10.1: the ACTIVE node (vcsVersion, here `1.21.11-fabric`) compiles the raw
   `src/main` sources directly, unprocessed. `stonecutter { files { disable(...) } }` only affects
   generated sources of the other nodes — it does NOT exclude anything from the active node's raw

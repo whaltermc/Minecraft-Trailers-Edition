@@ -21,15 +21,27 @@
           0.35
         ],
         "Vignette": [
-          0.45
-        ],
-        "BloomStrength": [
-          0.35
-        ],
-        "FogStrength": [
           0.5
         ],
-        "GradeCool": [
+        "BloomStrength": [
+          0.55
+        ],
+        "FogStrength": [
+          0.55
+        ],
+        "Contrast": [
+          0.45
+        ],
+        "Saturation": [
+          1.12
+        ],
+        "Flare": [
+          0.0
+        ],
+        "Grain": [
+          0.0
+        ],
+        "Chromatic": [
           0.0
         ]
       }

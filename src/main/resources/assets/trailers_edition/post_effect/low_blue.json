@@ -18,16 +18,34 @@
           1.0
         ],
         "GradeWarm": [
-          0.0
+          0.1
         ],
         "Vignette": [
-          0.35
+          0.4
         ],
         "BloomStrength": [
-          0.25
+          0.35
+        ],
+        "Contrast": [
+          0.35
+        ],
+        "Saturation": [
+          1.08
+        ],
+        "Flare": [
+          0.0
+        ],
+        "FogStrength": [
+          0.0
+        ],
+        "Grain": [
+          0.0
+        ],
+        "Chromatic": [
+          0.0
         ],
         "GradeCool": [
-          0.75
+          0.9
         ]
       }
     },

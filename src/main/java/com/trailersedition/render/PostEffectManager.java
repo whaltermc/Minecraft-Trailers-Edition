@@ -8,7 +8,9 @@ import net.minecraft.resources.Identifier;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 public final class PostEffectManager {
     private static final PostEffectManager INSTANCE = new PostEffectManager();
@@ -16,12 +18,21 @@ public final class PostEffectManager {
     private final List<String> applyMethods = List.of("setPostEffect", "loadEffect", "setEffect");
     private final List<String> clearMethods = List.of("clearEffect", "clearPostEffect", "shutdownEffect");
 
+    /** Config pass key -> chain pass name; passes without a chain implementation are omitted. */
+    private static final Map<String, String> CHAIN_PASSES = Map.of(
+            "grade", "grade",
+            "vignette", "vignette",
+            "bloom", "bloom",
+            "fog", "fog",
+            "lens", "lens",
+            "film_grain", "grain"
+    );
+
     private Method apply;
     private Method clear;
     private boolean methodsResolved;
     private boolean permanentlyDisabled;
     private String lastAppliedId;
-    private String disabledPass;
 
     private final FrameClock frameClock = new FrameClock();
 
@@ -39,12 +50,20 @@ public final class PostEffectManager {
             return null;
         }
         String tier = c.shaders.tier().name().toLowerCase();
-        if (disabledPass != null) {
-            return Identifier.fromNamespaceAndPath(TrailersEdition.MOD_ID, tier + "_no_" + disabledPass);
+        StringBuilder name = new StringBuilder(tier);
+        List<String> off = new ArrayList<>();
+        for (Map.Entry<String, Boolean> e : c.shaders.passes.entrySet()) {
+            String chainPass = CHAIN_PASSES.get(e.getKey());
+            if (chainPass != null && !e.getValue()) {
+                off.add(chainPass);
+            }
         }
-        String suffix = com.trailersedition.atmosphere.GradeController.get().chainSuffix();
-        String name = tier + suffix;
-        return Identifier.fromNamespaceAndPath(TrailersEdition.MOD_ID, name);
+        Collections.sort(off);
+        if (!off.isEmpty()) {
+            name.append("_no_").append(String.join("_", off));
+        }
+        name.append(com.trailersedition.atmosphere.GradeController.get().chainSuffix());
+        return Identifier.fromNamespaceAndPath(TrailersEdition.MOD_ID, name.toString());
     }
 
     public void refreshFromConfig() {
@@ -92,11 +111,6 @@ public final class PostEffectManager {
             fail("post chain " + id + " failed", t);
         }
         //? }
-    }
-
-    public void disablePass(String pass) {
-        disabledPass = pass;
-        lastAppliedId = null;
     }
 
     private void fail(String what, Throwable t) {

@@ -24,16 +24,25 @@
           0.7
         ],
         "BloomStrength": [
-          0.7
+          0.95
         ],
         "FogStrength": [
           0.8
         ],
         "Grain": [
-          0.55
+          0.5
         ],
         "Chromatic": [
           0.7
+        ],
+        "Flare": [
+          0.7
+        ],
+        "Contrast": [
+          0.0
+        ],
+        "Saturation": [
+          1.0
         ],
         "GradeCool": [
           0.0

@@ -3,6 +3,14 @@
 All notable changes to Trailers Edition.
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
 
+## Unreleased
+
+- Reworked the post-process look into a filmic composite: real thresholded bloom, anamorphic
+  streak, S-curve contrast, saturation, teal/gold split toning, horizon haze, filmic vignette,
+  edge chromatic aberration, animated grain.
+- Shader pass toggles in the config screen now actually change the applied chain (all pass
+  combinations are generated per tier and grading variant).
+
 ## 0.1.0 (2026-12-12)
 
 Initial development release.
