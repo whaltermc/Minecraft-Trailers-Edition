@@ -8,6 +8,7 @@
   },
   "client": [
     "CameraMixin",
-    "GameRendererMixin"
+    "GameRendererMixin",
+    "HeldItemRendererMixin"
   ]
 }

@@ -132,6 +132,11 @@ public final class CinematicCamera {
         if (shakeIntensity > 0) {
             HandheldShake.get().apply(shakeIntensity * 4.0, y, p, r, bob);
         }
+        com.trailersedition.animation.ImpactEffects impact = com.trailersedition.animation.ImpactEffects.get();
+        if (impact.active()) {
+            y[0] += impact.yawShake();
+            p[0] += impact.pitchShake();
+        }
 
         return new Keyframe(pos.x, pos.y + bob[0], pos.z,
                 (float) y[0], (float) Mth.clamp(p[0], -90.0, 90.0), (float) r[0], pose.fovMultiplier);

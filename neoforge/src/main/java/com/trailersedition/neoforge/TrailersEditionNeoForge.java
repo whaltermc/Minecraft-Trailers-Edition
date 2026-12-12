@@ -44,4 +44,16 @@ public final class TrailersEditionNeoForge {
     static void onRenderFrame(RenderFrameEvent.Pre event) {
         TrailersEdition.onFrame(Minecraft.getInstance(), (float) event.getPartialTick().getGameTimeDeltaPartialTick(false));
     }
+
+    @SubscribeEvent
+    static void onRenderHand(net.neoforged.neoforge.client.event.RenderHandEvent event) {
+        try {
+            com.trailersedition.animation.HandSway sway = com.trailersedition.animation.HandSway.get();
+            if (sway.rollDegrees() == 0 && sway.offsetX() == 0 && sway.offsetY() == 0) return;
+            var poseStack = event.getPoseStack();
+            poseStack.translate(sway.offsetX(), sway.offsetY(), 0);
+            poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) sway.rollDegrees()));
+        } catch (Throwable ignored) {
+        }
+    }
 }
